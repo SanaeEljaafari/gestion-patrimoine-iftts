@@ -20,26 +20,19 @@ class ConsommableObserver
         $this->verifierSeuils($consommable);
     }
 
-    public function updated(Consommable $consommable): void
-    {
-        // 1. On capture d'abord si le stock a changé, avant toute autre manipulation du modèle
-        $stockAChange = $consommable->wasChanged('quantite_stock');
-        $ancienStock  = (int) $consommable->getOriginal('quantite_stock');
-        $nouveauStock = (int) $consommable->quantite_stock;
+}
 
-        // 2. Recalculer le statut automatiquement
-        $nouveauStatut = $consommable->calculerStatut();
+   public function updated(Consommable $consommable): void
+{
+    // recalcul statut
+    $nouveauStatut = $consommable->calculerStatut();
 
-        if ($consommable->statut !== $nouveauStatut) {
-            $consommable->updateQuietly(['statut' => $nouveauStatut]);
-        }
-
-        // 3. Vérifier les seuils uniquement si le stock a DIMINUÉ
-        if ($stockAChange && $nouveauStock < $ancienStock) {
-            $this->verifierSeuils($consommable);
-        }
+    if ($consommable->statut !== $nouveauStatut) {
+        $consommable->updateQuietly(['statut' => $nouveauStatut]);
     }
 
+    $this->verifierSeuils($consommable);
+}
     // LOGIQUE DES TROIS NIVEAUX
     // Niveau 1 — Seuil faible (30% au-dessus du seuil minimal)
     //   Condition : quantite_min < stock <= quantite_min * 1.3
@@ -51,36 +44,30 @@ class ConsommableObserver
     //   Condition : stock <= 0
     //   Action    : alerte créée (type stock_epuise)
 
-    private function verifierSeuils(Consommable $consommable): void
-    {
-        if (is_null($consommable->quantite_min)) return;
+   private function verifierSeuils(Consommable $consommable): void
+{
+    if (is_null($consommable->quantite_min)) return;
 
-        $stock    = (int) $consommable->quantite_stock;
-        $seuilMin = (int) $consommable->quantite_min;
+    $stock    = (int) $consommable->quantite_stock;
+    $seuilMin = (int) $consommable->quantite_min;
 
-    
-        $seuilFaible = (int) ceil($seuilMin * 1.3);
+    if ($stock > $seuilMin) return; 
 
-        if ($stock <= 0) {
-            $this->creerAlerteSiAbsente(
-                consommable : $consommable,
-                typeAlerte  : 'stock_epuise',
-                canal       : 'Tous',
-                retour      : "Stock ÉPUISÉ : aucune unité disponible pour « {$consommable->designation} »."
-            );
+    $type = $stock <= 0
+        ? 'stock_epuise'
+        : 'stock_minimal_atteint';
 
-        } elseif ($stock <= $seuilMin) {
-            $this->creerAlerteSiAbsente(
-                consommable : $consommable,
-                typeAlerte  : 'stock_minimal_atteint',
-                canal       : 'Tous',
-                retour      : "Stock MINIMAL atteint : {$stock} unité(s) disponible(s) pour « {$consommable->designation} ». Seuil : {$seuilMin}."
-            );
+    $retour = $stock <= 0
+        ? "Stock ÉPUISÉ : aucune unité disponible pour « {$consommable->designation} »."
+        : "Stock MINIMAL atteint : {$stock} unité(s) disponible(s) pour « {$consommable->designation} ». Seuil : {$seuilMin}.";
 
-        } elseif ($stock <= $seuilFaible) {
-            $this->envoyerNotificationFaible($consommable, $stock, $seuilMin, $seuilFaible);
-        }
-    }
+    $this->creerAlerteSiAbsente(
+        consommable: $consommable,
+        typeAlerte: $type,
+        canal: 'Tous',
+        retour: $retour
+    );
+}
 
     // CRÉER UNE ALERTE (niveaux 2 et 3 uniquement)
 

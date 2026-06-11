@@ -26,7 +26,7 @@ class TestMailCommand extends Command
         try {
             $notificationService->notifyUser(
                 $user,
-                "Ceci est un test du système de notification de Gestion de Patrimoine. Si vous recevez ce message, votre configuration Gmail est correcte ! 🚀",
+                "Ceci est un test du système de notification de Gestion de Patrimoine. Si vous recevez ce message, votre configuration Gmail est correcte ! ",
                 'Email',
                 ['sujet' => 'Test de Notification Réel']
             );

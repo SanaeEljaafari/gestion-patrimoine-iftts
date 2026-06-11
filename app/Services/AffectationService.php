@@ -64,44 +64,65 @@ class AffectationService
     // AFFECTER UN CONSOMMABLE
     // ══════════════════════════════════════════════════════════════
 
-    public function affecterConsommable(array $data): Affectation
-    {
-        return DB::transaction(function () use ($data) {
-            $consommable = Consommable::findOrFail($data['consommable_id']);
+ // Dans AffectationService.php
 
-            if ($consommable->quantite_stock <= 0) {
-                throw new Exception(
-                    "Stock épuisé — impossible d'affecter {$consommable->designation}."
-                );
-            }
+public function affecterConsommable(array $data): Affectation
+{
+    // ── Étape 1 : Tout ce qui touche la base dans la transaction ──
+    $affectation = DB::transaction(function () use ($data) {
+        $consommable = Consommable::findOrFail($data['consommable_id']);
 
-            if ($data['quantite'] > $consommable->quantite_stock) {
-                throw new Exception(
-                    "Stock insuffisant. Disponible : {$consommable->quantite_stock}, " .
-                    "demandé : {$data['quantite']}."
-                );
-            }
+        if ($consommable->quantite_stock <= 0) {
+            throw new Exception(
+                "Stock épuisé — impossible d'affecter {$consommable->designation}."
+            );
+        }
 
-            $affectation = Affectation::create([
-                'type'              => 'consommable',
-                'article_id'        => null,
-                'consommable_id'    => $consommable->id,
-                'bloc_id'           => $data['bloc_id'],
-                'salle_id'          => $data['salle_id'] ?? null,
-                'quantite'          => $data['quantite'],
-                'date_affectation'  => $data['date_affectation'] ?? now()->toDateString(),
-                'date_recuperation' => now()->toDateString(),
-                'observations'      => $data['observations'] ?? null,
-                'user_id'           => Auth::id(),
-            ]);
+        if ($data['quantite'] > $consommable->quantite_stock) {
+            throw new Exception(
+                "Stock insuffisant. Disponible : {$consommable->quantite_stock}, " .
+                "demandé : {$data['quantite']}."
+            );
+        }
 
-            $consommable->update([
-                'quantite_stock' => $consommable->quantite_stock - $data['quantite'],
-            ]);
+        $affectation = Affectation::create([
+            'type'              => 'consommable',
+            'article_id'        => null,
+            'consommable_id'    => $consommable->id,
+            'bloc_id'           => $data['bloc_id'],
+            'salle_id'          => $data['salle_id'] ?? null,
+            'quantite'          => $data['quantite'],
+            'date_affectation'  => $data['date_affectation'] ?? now()->toDateString(),
+            'date_recuperation' => now()->toDateString(),
+            'observations'      => $data['observations'] ?? null,
+            'user_id'           => Auth::id(),
+        ]);
 
-            return $affectation;
-        });
+        $consommable->quantite_stock = $consommable->quantite_stock - $data['quantite'];
+        $consommable->save();
+
+        return $affectation;
+    });
+
+    // ── Étape 2 : Après le commit — recharger et vérifier les seuils ──
+    // La transaction est commitée, on peut maintenant déclencher
+    // la vérification qui va créer l'alerte si nécessaire
+    $consommable = Consommable::find($data['consommable_id']);
+
+    if ($consommable && !is_null($consommable->quantite_min)) {
+        $stock    = (int) $consommable->quantite_stock;
+        $seuilMin = (int) $consommable->quantite_min;
+        $seuilFaible = (int) ceil($seuilMin * 1.3);
+
+        if ($stock <= 0 || $stock <= $seuilMin || $stock <= $seuilFaible) {
+            // Déclencher manuellement le même comportement que l'Observer
+            app(\App\Observers\ConsommableObserver::class)
+                ->updated($consommable);
+        }
     }
+
+    return $affectation;
+}
 
     // ══════════════════════════════════════════════════════════════
     // RÉCUPÉRER UN ARTICLE

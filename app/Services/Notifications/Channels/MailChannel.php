@@ -13,17 +13,10 @@ class MailChannel implements NotificationChannelInterface
     {
         if (!$user->email) return;
 
-        $settings = app(ContactSettingService::class)->getSettings();
-        
         $mail = new GenericNotificationMail(
             $contenu,
             $options['sujet'] ?? 'Notification Patrimoine'
         );
-
-        // On définit l'émetteur dynamiquement si configuré
-        if (!empty($settings['email_emetteur'])) {
-            $mail->from($settings['email_emetteur'], $settings['nom_emetteur'] ?? null);
-        }
 
         Mail::to($user->email)->send($mail);
     }

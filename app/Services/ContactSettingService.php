@@ -9,7 +9,7 @@ class ContactSettingService
     private const SETTING_KEY = 'contact.settings';
 
     private const DEFAULT_SETTINGS = [
-        'email_emetteur' => 'houakeukamguiabrandonjores@gmail.com',
+        'email_emetteur' => 'sanaeeljaafari.009@gmail.com',
         'nom_emetteur' => 'Gestion Patrimoine IFTTS',
         'telephone_emetteur' => '',
         'twilio_sid' => '',
