@@ -1,58 +1,203 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+#  Système de Gestion du Patrimoine et d'Inventaire — IFTTS Salé
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Application web complète de gestion du patrimoine mobilier développée pour l'Institut de Formation des Techniciens et Techniciens Spécialisés de Salé (IFTTS), établissement relevant du Ministère de l'Intérieur / DGCT.
 
-## About Laravel
+---
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+#  Description
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+Cette application centralise et automatise la gestion du patrimoine mobilier de l'IFTTS Salé. Elle remplace un système manuel basé sur des fichiers Excel dispersés par une solution web accessible depuis tout poste connecté au réseau local de l'établissement.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Problème résolu
 
-## Learning Laravel
+| Avant                             | Après                               |
+| --------------------------------- | ----------------------------------- |
+| Fichiers Excel non synchronisés   | Inventaire centralisé en temps réel |
+| Aucune traçabilité des mouvements | Journal d'audit automatique         |
+| Aucune alerte sur les stocks      | Alertes automatiques à 3 niveaux    |
+| Rapports difficiles à produire    | Export PDF et Excel à la demande    |
+| Accès non contrôlé                | RBAC — 3 rôles — 40+ permissions    |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+#  Fonctionnalités principales
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+## 🧊 Équipements
 
-## Agentic Development
+* Suivi individuel par référence unique
+* Cycle de vie : Disponible → Affecté → En maintenance → Réformé
+* Génération automatique de QR codes pour inventaires terrain
+* Import en masse via CSV
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## 🧪 Consommables
 
-```bash
-composer require laravel/boost --dev
+* Suivi par quantité avec seuil minimal configurable
+* Statut calculé automatiquement : Disponible / Sous seuil / Épuisé
+* Réapprovisionnement avec traçabilité
 
-php artisan boost:install
+## ➡️ Affectations
+
+* Module unifié équipements + consommables
+* Récupération et réaffectation des équipements
+* Affectation par bloc et salle
+
+## 🔔 Alertes automatiques à 3 niveaux
+
+* Stock faible → Notification InApp
+* Stock minimal → Alerte + Email
+* Stock épuisé → Alerte urgente + Email
+
+**Workflow :**
+
+```text
+Non traité → En cours → Résolu
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## 📊 Tableau de bord
 
-## Contributing
+* Compteurs temps réel
+* Graphiques dynamiques par statut, catégorie et bloc
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## 👥 RBAC
 
-## Code of Conduct
+* 3 rôles : Administrateur, Gestionnaire, Utilisateur
+* 40+ permissions granulaires modifiables dynamiquement
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## 📋 Traçabilité
 
-## Security Vulnerabilities
+* Journal d'audit automatique et immuable
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## 📄 Rapports
 
-## License
+* Export PDF et Excel avec filtrage par période
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+# 🛠️ Stack technique
+
+| Technologie           | Rôle                       | Version |
+| --------------------- | -------------------------- | ------- |
+| Laravel               | Framework back-end PHP     | 12      |
+| Filament              | Interface d'administration | v4      |
+| PostgreSQL            | Base de données            | 16      |
+| Spatie Permission     | Gestion RBAC               | v6      |
+| Docker / Sail         | Conteneurisation           | —       |
+| chillerlan/php-qrcode | Génération QR Codes        | —       |
+| Laravel Mail SMTP     | Notifications email        | Natif   |
+| Twilio SDK            | Notifications SMS (prêt)   | —       |
+
+---
+
+#  Installation
+
+## Prérequis
+
+- Docker Desktop
+- WSL 2 (Windows)
+- Git
+
+## 1. Cloner le projet
+
+```bash
+git clone https://github.com/SanaeEljaafari/gestion-patrimoine-iftts
+cd gestion-patrimoine-iftts
+```
+
+## 2. Installer les dépendances PHP
+
+```bash
+composer install
+```
+
+## 3. Configurer l'environnement
+
+```bash
+cp .env.example .env
+```
+
+Configurer ensuite les paramètres PostgreSQL et SMTP dans le fichier `.env`.
+
+## 4. Démarrer l'environnement Docker
+
+```bash
+./vendor/bin/sail up -d
+```
+
+## 5. Générer la clé de l'application
+
+```bash
+./vendor/bin/sail artisan key:generate
+```
+
+## 6. Exécuter les migrations
+
+```bash
+./vendor/bin/sail artisan migrate
+```
+
+## 7. Alimenter la base de données
+
+```bash
+./vendor/bin/sail artisan db:seed
+```
+
+## 8. Compiler les ressources front-end (si nécessaire)
+
+```bash
+./vendor/bin/sail npm install
+./vendor/bin/sail npm run build
+```
+
+## 9. Accéder à l'application
+
+```text
+http://localhost
+```
+
+
+# ⚙️ Configuration Email
+
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_USERNAME=votre.email@gmail.com
+MAIL_PASSWORD=mot_de_passe_application
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS=patrimoine@iftts.ma
+MAIL_FROM_NAME="Gestion Patrimoine IFTTS"
+```
+
+## Test
+
+```bash
+./vendor/bin/sail artisan test:mail admin@iftts.ma
+```
+
+---
+
+#  Structure principale
+
+```text
+app/
+├── Filament/Resources/     # Articles, Consommables, Affectations...
+├── Filament/Widgets/       # Dashboard widgets
+├── Models/                 # Article, Consommable, Affectation...
+├── Policies/               # Contrôle d'accès aux ressources
+├── Observers/              # ArticleObserver, ConsommableObserver...
+├── Services/               # AffectationService, ArticleService...
+└── Mail/                   # GenericNotificationMail
+
+database/
+├── migrations/
+└── seeders/
+```
+
+---
+
+#  Développé par
+
+**Sanae ELJAAFARI**
+
+Stage de 2ᵉ année Génie Informatique
+IFTTS Salé — 2026
